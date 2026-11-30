@@ -7,6 +7,7 @@ import { commitDraftAction } from "@/app/actions";
 import type { CustomerRef, Draft, DraftItem, SupplierRef } from "@/lib/ai/types";
 import { formatMoney, toPaisa } from "@/lib/format";
 import { EXPENSE_CATEGORIES, PAYMENT_METHOD_LABELS, PAYMENT_METHODS } from "@/lib/constants";
+import { useT } from "../i18n";
 import { useAction } from "../use-action";
 import { Button, cx, Input, Select, Tag } from "../ui";
 
@@ -28,9 +29,10 @@ const num = (value: string) => {
 };
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  const t = useT();
   return (
     <div className="grid grid-cols-[88px_1fr] items-center gap-2">
-      <span className="text-[12px] text-fg-3">{label}</span>
+      <span className="text-[12px] text-fg-3">{t(label)}</span>
       <div className="min-w-0">{children}</div>
     </div>
   );
@@ -167,6 +169,7 @@ function ItemsEditor({ items, onChange, priceLabel = "Rate" }: { items: DraftIte
 }
 
 export function DraftCard({ initial, fileId, warnings, onDone }: { initial: Draft; fileId: number | null; warnings: string[]; onDone?: (href: string | null) => void }) {
+  const t = useT();
   const [draft, setDraft] = useState<Draft>(initial);
   // A fully paid draft keeps following the total while items are edited (like the New sale form).
   const [paidFollowsTotal, setPaidFollowsTotal] = useState(() => {
@@ -186,12 +189,12 @@ export function DraftCard({ initial, fileId, warnings, onDone }: { initial: Draf
   }
   if (state === "saved") {
     return (
-      <div className="flex items-center gap-2 rounded-lg border border-line-2 bg-success-soft px-3 py-2 text-[13px] text-success">
+      <div className="flex items-center gap-2 rounded-lg border border-line-2 bg-success-soft px-3 py-2 text-[13px] text-success" data-testid="draft-card">
         <IconCheck size={16} />
-        <span className="flex-1">{TITLES[draft.type]} saved</span>
+        <span className="flex-1">{t("{what} saved", { what: t(TITLES[draft.type]) })}</span>
         {savedHref ? (
           <Link href={savedHref} className="font-medium underline-offset-2 hover:underline">
-            Open
+            {t("Open")}
           </Link>
         ) : null}
       </div>
@@ -214,7 +217,7 @@ export function DraftCard({ initial, fileId, warnings, onDone }: { initial: Draf
           <Input aria-label="Bill discount" type="number" min="0" step="any" value={draft.discount} onChange={(e) => set({ discount: num(e.target.value) })} />
         </Row>
         <div className="flex items-center justify-between border-t border-line px-0.5 pt-2">
-          <span className="text-fg-2">Total</span>
+          <span className="text-fg-2">{t("Total")}</span>
           <span className="tabular text-[15px] font-semibold">{formatMoney(toPaisa(total))}</span>
         </div>
         {draft.type === "sale" ? (
@@ -227,15 +230,15 @@ export function DraftCard({ initial, fileId, warnings, onDone }: { initial: Draf
             </Row>
             <div className="flex gap-1.5">
               <Button size="sm" variant="ghost" onClick={() => setPaidFollowsTotal(true)}>
-                Fully paid
+                {t("Fully paid")}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => (setPaidFollowsTotal(false), set({ paid: 0 }))}>
-                All udhaaro
+                {t("All udhaaro")}
               </Button>
             </div>
             {!paidFollowsTotal && total - draft.paid > 0.004 ? (
               <div className="flex items-center justify-between rounded-md bg-warning-soft px-2 py-1.5 text-warning">
-                <span>Udhaaro (remaining)</span>
+                <span>{t("Udhaaro (remaining)")}</span>
                 <span className="tabular font-semibold">{formatMoney(toPaisa(total - draft.paid))}</span>
               </div>
             ) : null}
@@ -257,7 +260,7 @@ export function DraftCard({ initial, fileId, warnings, onDone }: { initial: Draf
         </Row>
         {draft.customer?.balance !== null && draft.customer?.balance !== undefined && draft.customer.id ? (
           <div className="flex items-center justify-between rounded-md bg-hover px-2 py-1.5">
-            <span className="text-fg-2">Balance after this</span>
+            <span className="text-fg-2">{t("Balance after this")}</span>
             <span className="tabular font-semibold">{formatMoney(toPaisa(draft.customer.balance - draft.amount))}</span>
           </div>
         ) : null}
@@ -318,7 +321,7 @@ export function DraftCard({ initial, fileId, warnings, onDone }: { initial: Draf
         </Row>
         {draft.supplier?.id && draft.supplier.balance !== null ? (
           <div className="flex items-center justify-between rounded-md bg-hover px-2 py-1.5">
-            <span className="text-fg-2">Still to pay after this</span>
+            <span className="text-fg-2">{t("Still to pay after this")}</span>
             <span className="tabular font-semibold">{formatMoney(toPaisa(draft.supplier.balance - draft.amount))}</span>
           </div>
         ) : null}
@@ -329,7 +332,7 @@ export function DraftCard({ initial, fileId, warnings, onDone }: { initial: Draf
     const updateEntry = (index: number, patch: Partial<(typeof draft.entries)[number]>) => set({ entries: draft.entries.map((e, i) => (i === index ? { ...e, ...patch } : e)) });
     body = (
       <>
-        <p className="text-[12px] text-fg-3">Udhaaro from before Khata. It goes on each customer&apos;s khata but is not counted as today&apos;s sales.</p>
+        <p className="text-[12px] text-fg-3">{t("Udhaaro from before Khata. It goes on each customer's khata but is not counted as today's sales.")}</p>
         <div className="flex flex-col gap-2">
           {draft.entries.map((entry, index) => (
             <div key={index} className="flex flex-col gap-1 rounded-md border border-line p-2" data-testid="opening-entry">
@@ -350,10 +353,10 @@ export function DraftCard({ initial, fileId, warnings, onDone }: { initial: Draf
           className="flex h-7 items-center gap-1 self-start rounded px-1.5 text-[12px] text-fg-2 hover:bg-hover"
           onClick={() => set({ entries: [...draft.entries, { customer: { id: null, name: "", phone: null, balance: null, status: "new", candidates: [] }, amount: 0 }] })}
         >
-          <IconPlus size={14} /> Add person
+          <IconPlus size={14} /> {t("Add person")}
         </button>
         <div className="flex items-center justify-between border-t border-line px-0.5 pt-2">
-          <span className="text-fg-2">Total old udhaaro</span>
+          <span className="text-fg-2">{t("Total old udhaaro")}</span>
           <span className="tabular text-[15px] font-semibold">{formatMoney(toPaisa(total))}</span>
         </div>
       </>
@@ -400,7 +403,7 @@ export function DraftCard({ initial, fileId, warnings, onDone }: { initial: Draf
   return (
     <div className="flex flex-col gap-2.5 rounded-lg border border-line-2 bg-bg p-3" data-testid="draft-card">
       <div className="flex items-center justify-between">
-        <span className="font-semibold">{TITLES[draft.type]}</span>
+        <span className="font-semibold">{t(TITLES[draft.type])}</span>
         {dated ? (
           <input
             type="date"
@@ -423,7 +426,7 @@ export function DraftCard({ initial, fileId, warnings, onDone }: { initial: Draf
       ) : null}
       {body}
       {"note" in draft ? (
-        <Input aria-label="Note" placeholder="Note (optional)" value={draft.note ?? ""} onChange={(e) => set({ note: e.target.value || null } as Partial<Draft>)} />
+        <Input aria-label="Note" placeholder={t("Note (optional)")} value={draft.note ?? ""} onChange={(e) => set({ note: e.target.value || null } as Partial<Draft>)} />
       ) : null}
       {error ? <p className="text-[12px] text-danger">{error}</p> : null}
       <div className="flex gap-2">
@@ -431,7 +434,7 @@ export function DraftCard({ initial, fileId, warnings, onDone }: { initial: Draf
           variant="primary"
           className={cx("flex-1")}
           disabled={pending || needsCustomerChoice}
-          title={needsCustomerChoice ? "Choose the customer first" : undefined}
+          title={needsCustomerChoice ? t("Choose the customer first") : undefined}
           onClick={() =>
             run(() => commitDraftAction(paidFollowsTotal && "paid" in draft ? { ...draft, paid: total } : draft, fileId), {
               navigate: false,
@@ -444,10 +447,10 @@ export function DraftCard({ initial, fileId, warnings, onDone }: { initial: Draf
           }
         >
           <IconCheck size={15} />
-          {pending ? "Saving…" : "Save"}
+          {pending ? t("Saving…") : t("Save")}
         </Button>
         <Button variant="secondary" disabled={pending} onClick={() => setState("discarded")}>
-          Discard
+          {t("Discard")}
         </Button>
       </div>
     </div>
