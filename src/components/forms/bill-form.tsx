@@ -183,7 +183,7 @@ export function BillForm({ mode, customers, products, initialCustomerId }: { mod
     const timer = setTimeout(() => {
       try {
         if (!lines.some((l) => l.name.trim())) return localStorage.removeItem(draftKey(mode));
-        const saved: Saved = { customerId: customer?.id ?? null, customerText, newPhone, lines: lines.map(({ key: _key, ...l }) => l), discount, paid, method, dueDate, note };
+        const saved: Saved = { customerId: customer?.id ?? null, customerText, newPhone, lines: lines.map((line) => ({ productId: line.productId, name: line.name, qty: line.qty, price: line.price, discount: line.discount, byPack: line.byPack })), discount, paid, method, dueDate, note };
         localStorage.setItem(draftKey(mode), JSON.stringify(saved));
       } catch {}
     }, 300);
