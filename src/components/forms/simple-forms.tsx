@@ -488,10 +488,10 @@ export function DangerAction({
     <span className="inline-flex items-center gap-1.5">
       <span className="text-[12px] text-fg-2">{question}</span>
       <Button size={size} variant="danger" disabled={pending} onClick={perform}>
-        {pending ? "…" : "Yes"}
+        {pending ? "…" : t("Yes")}
       </Button>
       <Button size={size} variant="ghost" onClick={() => setAsking(false)}>
-        No
+        {t("No")}
       </Button>
     </span>
   );

@@ -21,6 +21,7 @@ import {
   type ProductValues,
 } from "./forms/simple-forms";
 import { Modal } from "./modal";
+import { useT } from "./i18n";
 import { Button } from "./ui";
 
 // Opens from a button, or automatically when the URL has ?new=1 (used by ⌘K "New …").
@@ -37,10 +38,11 @@ function useModal(autoKey?: string) {
 }
 
 function Trigger({ label, icon, variant = "secondary", onClick, size }: { label: string; icon?: ReactNode; variant?: "primary" | "secondary" | "ghost" | "danger"; onClick: () => void; size?: "sm" | "md" }) {
+  const t = useT();
   return (
     <Button variant={variant} onClick={onClick} size={size}>
       {icon}
-      {label}
+      {t(label)}
     </Button>
   );
 }
@@ -60,12 +62,13 @@ export function NewCustomerButton() {
 }
 
 export function EditCustomerButton({ customer }: { customer: CustomerValues }) {
+  const t = useT();
   const m = useModal();
   return (
     <>
       <Trigger label="Edit" icon={<IconEdit size={15} />} onClick={() => m.setOpen(true)} />
       {m.open ? (
-        <Modal title={`Edit ${customer.name}`} onClose={m.close}>
+        <Modal title={t("Edit {name}", { name: customer.name ?? "" })} onClose={m.close}>
           <CustomerForm initial={customer} onDone={m.close} />
         </Modal>
       ) : null}
@@ -74,12 +77,13 @@ export function EditCustomerButton({ customer }: { customer: CustomerValues }) {
 }
 
 export function ReceivePaymentButton({ customerId, balance, name, variant = "primary" }: { customerId: number; balance: number; name: string; variant?: "primary" | "secondary" }) {
+  const t = useT();
   const m = useModal();
   return (
     <>
       <Trigger label="Receive payment" icon={<IconCash size={15} />} variant={variant} onClick={() => m.setOpen(true)} />
       {m.open ? (
-        <Modal title={`Payment from ${name}`} onClose={m.close}>
+        <Modal title={t("Payment from {name}", { name })} onClose={m.close}>
           <CustomerPaymentForm customerId={customerId} balance={balance} onDone={m.close} />
         </Modal>
       ) : null}
@@ -144,12 +148,13 @@ export function NewProductButton({ showCost }: { showCost: boolean }) {
 }
 
 export function EditProductButton({ product, showCost }: { product: ProductValues; showCost: boolean }) {
+  const t = useT();
   const m = useModal();
   return (
     <>
       <Trigger label="Edit" icon={<IconEdit size={15} />} onClick={() => m.setOpen(true)} />
       {m.open ? (
-        <Modal title={`Edit ${product.name}`} onClose={m.close}>
+        <Modal title={t("Edit {name}", { name: product.name ?? "" })} onClose={m.close}>
           <ProductForm initial={product} onDone={m.close} showCost={showCost} />
         </Modal>
       ) : null}
@@ -214,12 +219,13 @@ export function AddStaffButton() {
 }
 
 export function ResetPasswordButton({ userId, name }: { userId: number; name: string }) {
+  const t = useT();
   const m = useModal();
   return (
     <>
       <Trigger label="Reset password" size="sm" onClick={() => m.setOpen(true)} />
       {m.open ? (
-        <Modal title={`New password for ${name}`} onClose={m.close}>
+        <Modal title={t("New password for {name}", { name })} onClose={m.close}>
           <ResetPasswordForm userId={userId} onDone={m.close} />
         </Modal>
       ) : null}

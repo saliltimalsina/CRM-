@@ -32,12 +32,12 @@ export function Modal({ title, children, onClose, wide }: { title: string; child
         ref={ref}
         role="dialog"
         aria-modal="true"
-        aria-label={title}
+        aria-label={t(title)}
         onMouseDown={(e) => e.stopPropagation()}
         className={`animate-fade-in flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-xl border border-line-2 bg-bg shadow-float sm:rounded-xl ${wide ? "sm:max-w-3xl" : "sm:max-w-md"}`}
       >
         <div className="flex h-12 shrink-0 items-center justify-between border-b border-line-2 px-4">
-          <h2 className="font-semibold">{title}</h2>
+          <h2 className="font-semibold">{t(title)}</h2>
           <IconButton label={t("Close")} onClick={onClose}>
             <IconX size={16} />
           </IconButton>
