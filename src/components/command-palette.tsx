@@ -4,6 +4,7 @@ import { IconBox, IconFileDescription, IconPlus, IconReceipt, IconSearch, IconSp
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { formatMoney } from "@/lib/format";
+import { useT } from "./i18n";
 import { useShell } from "./shell";
 import { cx } from "./ui";
 
@@ -11,6 +12,7 @@ type Result = { customers: { id: number; name: string; phone: string | null }[];
 type Item = { key: string; group: string; label: ReactNode; hint?: string; icon: ReactNode; run: () => void };
 
 export function CommandPalette({ onClose }: { onClose: () => void }) {
+  const t = useT();
   const router = useRouter();
   const { openAi } = useShell();
   const [query, setQuery] = useState("");
@@ -90,7 +92,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
                 items[active]?.run();
               }
             }}
-            placeholder="Search customers, products, bills… or ask AI"
+            placeholder={t("Search customers, products, bills… or ask AI")}
             className="h-full flex-1 bg-transparent text-[14px] outline-none placeholder:text-fg-4"
           />
         </div>
@@ -100,7 +102,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
             lastGroup = item.group;
             return (
               <div key={item.key}>
-                {header ? <div className="px-2 pt-2 pb-1 text-[11px] font-semibold text-fg-3">{header}</div> : null}
+                {header ? <div className="px-2 pt-2 pb-1 text-[11px] font-semibold text-fg-3">{typeof header === "string" ? t(header) : header}</div> : null}
                 <button
                   type="button"
                   onMouseEnter={() => setIndex(i)}
@@ -108,13 +110,13 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
                   className={cx("flex h-9 w-full items-center gap-2 rounded-md px-2 text-left", i === active ? "bg-hover" : "")}
                 >
                   <span className="text-fg-3">{item.icon}</span>
-                  <span className="flex-1 truncate">{item.label}</span>
+                  <span className="flex-1 truncate">{item.group === "Create" && typeof item.label === "string" ? t(item.label) : item.label}</span>
                   {item.hint ? <span className="truncate text-[12px] text-fg-3">{item.hint}</span> : null}
                 </button>
               </div>
             );
           })}
-          {query.trim() && !results.customers.length && !results.products.length && !results.sales.length ? <div className="px-2 py-3 text-fg-3">No matches. Press Enter to ask AI.</div> : null}
+          {query.trim() && !results.customers.length && !results.products.length && !results.sales.length ? <div className="px-2 py-3 text-fg-3">{t("No matches. Press Enter to ask AI.")}</div> : null}
         </div>
       </div>
     </div>

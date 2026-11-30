@@ -4,6 +4,7 @@ import { IconArrowUp, IconExternalLink, IconFileTypePdf, IconMicrophone, IconPap
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { AiResult, HistoryTurn } from "@/lib/ai/types";
+import { useT } from "../i18n";
 import { useShell } from "../shell";
 import { cx, IconButton } from "../ui";
 import { DraftCard } from "./draft-card";
@@ -18,6 +19,7 @@ const SUGGESTIONS = [
   "Ram lai 2 shirt 4000, 1000 diyo baaki udhaaro",
   "Sita didi le 2000 eSewa bata tirin",
   "Bijuli bill 2300",
+  "Hari Traders lai 5000 tiryo",
   "Kasle kati tirna baaki cha?",
   "Aaja kati bechiyo?",
 ];
@@ -32,6 +34,7 @@ function resultText(result: AiResult | null) {
 }
 
 export function AiPanel({ aiReady, onClose }: { aiReady: boolean; onClose: () => void }) {
+  const t = useT();
   const { ai } = useShell();
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState("");
@@ -172,14 +175,14 @@ export function AiPanel({ aiReady, onClose }: { aiReady: boolean; onClose: () =>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
         {!aiReady ? (
           <div className="mb-3 rounded-lg bg-warning-soft p-3 text-[12px] text-warning">
-            AI keys are not set. Add <code>GROQ_API_KEY</code> or <code>OPENROUTER_API_KEY</code> to <code>.env.local</code> and restart.
+            {t("AI keys are not set. Add GROQ_API_KEY or OPENROUTER_API_KEY to .env.local and restart.")}
           </div>
         ) : null}
         {messages.length === 0 ? (
           <div className="flex flex-col gap-3 pt-2">
             <div>
-              <div className="text-[15px] font-semibold">What happened in the shop?</div>
-              <div className="mt-1 text-fg-3">Type in Nepali or English, speak, or attach a bill photo, payment screenshot or PDF. I&apos;ll prepare it for you to check and save.</div>
+              <div className="text-[15px] font-semibold">{t("What happened in the shop?")}</div>
+              <div className="mt-1 text-fg-3">{t("Type in Nepali or English, speak, or attach a bill photo, payment screenshot, PDF or a page of your old khata notebook. I'll prepare it for you to check and save.")}</div>
             </div>
             <div className="flex flex-col gap-1">
               {SUGGESTIONS.map((s) => (
@@ -203,7 +206,7 @@ export function AiPanel({ aiReady, onClose }: { aiReady: boolean; onClose: () =>
                       ) : (
                         <span key={i} className="flex items-center gap-1 rounded-md border border-line-2 px-2 py-1 text-[12px] text-fg-2">
                           {a.mime === "application/pdf" ? <IconFileTypePdf size={14} /> : <IconMicrophone size={14} />}
-                          {a.mime.startsWith("audio/") ? "Voice note" : a.name}
+                          {a.mime.startsWith("audio/") ? t("Voice note") : a.name}
                         </span>
                       ),
                     )}
@@ -265,7 +268,7 @@ export function AiPanel({ aiReady, onClose }: { aiReady: boolean; onClose: () =>
             aria-label="Message Khata AI"
             rows={1}
             value={text}
-            placeholder={recording ? "Listening… tap stop when done" : "Type, paste a screenshot, or attach a bill…"}
+            placeholder={recording ? t("Listening… tap stop when done") : t("Type, paste a screenshot, or attach a bill…")}
             onChange={(e) => {
               setText(e.target.value);
               e.target.style.height = "auto";
@@ -299,7 +302,7 @@ export function AiPanel({ aiReady, onClose }: { aiReady: boolean; onClose: () =>
             <IconArrowUp size={16} />
           </button>
         </div>
-        <div className="mt-1 px-1 text-[11px] text-fg-4">AI drafts are never saved until you press Save.</div>
+        <div className="mt-1 px-1 text-[11px] text-fg-4">{t("AI drafts are never saved until you press Save.")}</div>
       </div>
       {dragging ? <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-lg border-2 border-dashed border-accent bg-accent-soft/60 font-medium text-accent">Drop files to attach</div> : null}
     </div>
