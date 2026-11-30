@@ -24,12 +24,15 @@ Before calling work done, all of these must pass: typecheck, eslint, `npm test`,
 - `src/app/api/*`, `src/app/share/[token]`: AI endpoint, PDFs, files, CSV export, public bill links.
 - `src/lib/ai/*`: prompt → provider chain → lenient zod parse (`schema.ts`) → `buildDraft` (fuzzy matching in `match.ts`) → user edits the draft card → `commit.ts` saves.
 - `src/components/*`: client UI. `ui.tsx` holds the primitives, `use-action.ts` runs server actions.
-- `src/lib/constants.ts` is the only shared module safe to import from client components. `services/*` import `node:` modules.
+- `src/lib/constants.ts`, `format.ts` and `i18n*.ts` are the shared modules safe to import from client components. `services/*` import `node:` modules.
 
 ## Rules that matter
 
 - **Money is integer paisa** everywhere in the DB and services. Convert at the edges (`toPaisa`/`toRupees`). Totals are rounded per line in `computeTotals`. Don't recompute totals in rupee floats and send them back; send `paid: null` for "fully paid".
 - **Balances are derived, never stored**: sales − payments − returns. Advances are moved with pairs of `method = 'advance'` payment rows that net to zero (see `applyAdvance`). Those rows are hidden from the ledger and excluded from "received".
+- **Supplier dues work the same way**: purchases − `supplier_payments` rows. `purchases.paid` is a dead column (moved to rows by the `user_version` 1 migration); don't read or write it.
+- **Old udhaaro** is a sale with `kind = 'opening'` and no product. Every sales report filters `kind = 'sale'`; customer balances and "received" include it.
+- **Packs**: a line sold or bought by the pack stores `unit_factor` (pieces per pack). Stock moves `qty × unit_factor`; price and `cost_price` on the line are per pack.
 - **Dates** are `YYYY-MM-DD` business dates in Asia/Kathmandu (`todayISO()`), never UTC `date('now')`. Show AD and BS (`formatDateBoth`). BS→AD conversion happens in code, never by the model.
 - **The AI never writes to the DB.** It returns a draft, and only `commitDraft` (after the user presses Save) creates records. An ambiguous customer (two "Ram"s) must block Save, never create a duplicate.
 - **AI providers**: Groq first, then OpenRouter. OpenRouter is restricted to `:free` models unless `AI_ALLOW_PAID_MODELS=1`. Keep `max_tokens` small (Groq free tier is 8K tokens/min). Use `AI_PROVIDER=mock` for tests.
@@ -37,6 +40,8 @@ Before calling work done, all of these must pass: typecheck, eslint, `npm test`,
 - **Ids from the browser** (customer, product, supplier, file, sale item) must be checked against the shop (`assertOwnFile`, `getCustomer(shopId, id)`, etc.).
 - Every mutation calls `logActivity` with a human-readable message. That's the shop's trust trail.
 - Sessions carry `session_version`. Bump it to log someone out everywhere (access off, password change).
+- **UI text** goes through `t()`: `makeT(user.language)` in server components, `useT()` in client ones. Add the Nepali to `src/lib/i18n-ne.ts` in the same change. Customer-facing pages (`/k/[token]`) show both languages.
+- **Schema**: add columns with `addColumn` in `migrate()`; gate one-time data moves on `PRAGMA user_version`.
 
 ## Gotchas already hit
 
