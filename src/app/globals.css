@@ -1,26 +1,156 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Calm, dense, gray-first workspace with one blue accent (Twenty-style). */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-primary: #ffffff;
+  --bg-secondary: #fcfcfc;
+  --bg-tertiary: #f1f1f1;
+  --bg-hover: rgba(0, 0, 0, 0.04);
+  --bg-active: rgba(0, 0, 0, 0.07);
+  --bg-accent-soft: #edf2fe;
+  --font-primary: #333333;
+  --font-secondary: #666666;
+  --font-tertiary: #999999;
+  --font-light: #b3b3b3;
+  --border-light: #f1f1f1;
+  --border-medium: #ebebeb;
+  --border-strong: #d6d6d6;
+  --accent: #1961ed;
+  --accent-hover: #1550c9;
+  --danger: #e5484d;
+  --danger-soft: #feebec;
+  --success: #18794e;
+  --success-soft: #e9f6ef;
+  --warning: #ad5700;
+  --warning-soft: #fff4e5;
+  --shadow-float: 0 2px 4px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+:root[data-theme="dark"] {
+  --bg-primary: #171717;
+  --bg-secondary: #1b1b1b;
+  --bg-tertiary: #101010;
+  --bg-hover: rgba(255, 255, 255, 0.05);
+  --bg-active: rgba(255, 255, 255, 0.09);
+  --bg-accent-soft: #15213b;
+  --font-primary: #ebebeb;
+  --font-secondary: #b3b3b3;
+  --font-tertiary: #808080;
+  --font-light: #5c5c5c;
+  --border-light: #222222;
+  --border-medium: #2b2b2b;
+  --border-strong: #3d3d3d;
+  --accent: #4a82f5;
+  --accent-hover: #6b9bff;
+  --danger: #ff6369;
+  --danger-soft: #3b1219;
+  --success: #3dd68c;
+  --success-soft: #0f2e1f;
+  --warning: #ffb224;
+  --warning-soft: #2e1f05;
+  --shadow-float: 0 2px 4px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Noto Sans Devanagari", sans-serif;
+  --color-bg: var(--bg-primary);
+  --color-bg-2: var(--bg-secondary);
+  --color-frame: var(--bg-tertiary);
+  --color-hover: var(--bg-hover);
+  --color-active: var(--bg-active);
+  --color-accent-soft: var(--bg-accent-soft);
+  --color-fg: var(--font-primary);
+  --color-fg-2: var(--font-secondary);
+  --color-fg-3: var(--font-tertiary);
+  --color-fg-4: var(--font-light);
+  --color-line: var(--border-light);
+  --color-line-2: var(--border-medium);
+  --color-line-3: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --shadow-float: var(--shadow-float);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  font-size: 13px;
+  color-scheme: light;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg-tertiary);
+  color: var(--font-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+::selection {
+  background: var(--bg-accent-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(16px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-slide-in {
+  animation: slide-in 160ms ease-out;
+}
+.animate-fade-in {
+  animation: fade-in 160ms ease-out;
+}
+
+@media print {
+  body {
+    background: white;
+  }
+  .no-print {
+    display: none !important;
+  }
 }

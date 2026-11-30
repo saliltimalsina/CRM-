@@ -1,0 +1,10 @@
+{
+  "name": "Khata",
+  "short_name": "Khata",
+  "description": "Simple, AI-first sales, udhaaro and stock book for shops in Nepal.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f1f1f1",
+  "theme_color": "#f1f1f1",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
