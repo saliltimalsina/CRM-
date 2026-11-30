@@ -45,7 +45,7 @@ export function PurchaseForm({ products, suppliers, onDone }: { products: (PickP
     >
       <div className="grid grid-cols-2 gap-3">
         <Field label={t("Supplier")} hint={t("Needed if you still owe them")}>
-          <Input name="supplier" list="supplier-list" placeholder={t("Wholesaler name")} />
+          <Input name="supplier" aria-label={t("Supplier")} list="supplier-list" placeholder={t("Wholesaler name")} />
           <datalist id="supplier-list">
             {suppliers.map((s) => (
               <option key={s} value={s} />
