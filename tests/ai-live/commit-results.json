@@ -1,0 +1,355 @@
+[
+  {
+    "id": "C01",
+    "input": "Ram Sharma lai 2 shirt 4000, 1000 diyo baaki udhaaro",
+    "expected": "sale saved; Ram Sharma balance +3000; Shirt stock -2",
+    "ai": {
+      "kind": "draft",
+      "reply": "ठीक छ, राम शर्माको बिक्री रेकर्ड तयार गरियो।",
+      "draft": {
+        "type": "sale",
+        "customer": {
+          "id": 1,
+          "name": "Ram Sharma",
+          "phone": "9800000000",
+          "balance": 3500,
+          "status": "matched",
+          "candidates": []
+        },
+        "items": [
+          {
+            "productId": 1,
+            "name": "Shirt",
+            "qty": 2,
+            "unitPrice": 2000,
+            "discount": 0,
+            "status": "matched",
+            "stock": 28,
+            "unit": "pcs"
+          }
+        ],
+        "discount": 0,
+        "paid": 1000,
+        "method": "cash",
+        "date": "2026-11-30",
+        "dueDate": null,
+        "note": null
+      },
+      "fileId": null,
+      "provider": "groq:openai/gpt-oss-120b",
+      "warnings": []
+    },
+    "latencyMs": 1242,
+    "saveMsg": "Saved INV-0003 | ",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "id": "C02",
+    "input": "Sita didi le 2000 esewa bata tirin",
+    "expected": "payment saved; Sita Gurung balance -2000",
+    "ai": {
+      "kind": "draft",
+      "reply": "Sita didi ko Rs 2000 eSewa payment recorded.",
+      "draft": {
+        "type": "payment",
+        "customer": {
+          "id": 3,
+          "name": "Sita Gurung",
+          "phone": "9822222222",
+          "balance": 2500,
+          "status": "matched",
+          "candidates": []
+        },
+        "amount": 2000,
+        "method": "esewa",
+        "date": "2026-11-30",
+        "note": null
+      },
+      "fileId": null,
+      "provider": "groq:openai/gpt-oss-120b",
+      "warnings": []
+    },
+    "latencyMs": 840,
+    "saveMsg": "Payment saved | ",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "id": "C03",
+    "input": "bijuli bill 2300",
+    "expected": "expense Electricity 2300 saved",
+    "ai": {
+      "kind": "draft",
+      "reply": "Bijuli ko bill 2300 Rs ko record gareko chu.",
+      "draft": {
+        "type": "expense",
+        "category": "Electricity",
+        "amount": 2300,
+        "method": "cash",
+        "date": "2026-11-30",
+        "note": null
+      },
+      "fileId": null,
+      "provider": "groq:openai/gpt-oss-120b",
+      "warnings": []
+    },
+    "latencyMs": 881,
+    "saveMsg": "Expense saved | ",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "id": "C04",
+    "input": "maal aayo: 20 shirt 1100 ko dar, Kathmandu Wholesale bata, 10000 tiryo",
+    "expected": "purchase saved; Shirt stock +20",
+    "ai": {
+      "kind": "draft",
+      "reply": "ठीक छ, 20 Shirt को खरीद रेकर्ड बनाइयो।",
+      "draft": {
+        "type": "purchase",
+        "supplierName": "Kathmandu Wholesale",
+        "items": [
+          {
+            "productId": 1,
+            "name": "Shirt",
+            "qty": 20,
+            "unitCost": 1100,
+            "status": "matched"
+          }
+        ],
+        "paid": 10000,
+        "date": "2026-11-30",
+        "note": null
+      },
+      "fileId": null,
+      "provider": "groq:openai/gpt-oss-120b",
+      "warnings": []
+    },
+    "latencyMs": 927,
+    "saveMsg": "Stock purchase PUR-0001 saved | ",
+    "pass": true,
+    "errors": []
+  },
+  {
+    "id": "C05",
+    "input": "Ram lai 1 jacket",
+    "expected": "ambiguous customer; pressing Save without choosing must NOT silently create a new customer 'Ram' (should block or force a choice)",
+    "ai": {
+      "kind": "draft",
+      "reply": "Ram Sharma ko 1 jacket ko sale record gareko chu.",
+      "draft": {
+        "type": "sale",
+        "customer": {
+          "id": 1,
+          "name": "Ram Sharma",
+          "phone": "9800000000",
+          "balance": 6500,
+          "status": "matched",
+          "candidates": []
+        },
+        "items": [
+          {
+            "productId": 3,
+            "name": "Jacket",
+            "qty": 1,
+            "unitPrice": 7500,
+            "discount": 0,
+            "status": "matched",
+            "stock": 8,
+            "unit": "pcs"
+          }
+        ],
+        "discount": 0,
+        "paid": 7500,
+        "method": "cash",
+        "date": "2026-11-30",
+        "dueDate": null,
+        "note": null
+      },
+      "fileId": null,
+      "provider": "groq:openai/gpt-oss-120b",
+      "warnings": []
+    },
+    "latencyMs": 1048,
+    "saveMsg": "Saved INV-0004 | ",
+    "pass": false,
+    "errors": [
+      "sale saved without a customer choice (1 new)"
+    ]
+  },
+  {
+    "id": "C06",
+    "input": "Ram lai 1 jacket (replayed ambiguous T08 draft)",
+    "expected": "Save blocked until a Ram is chosen; no new 'Ram' customer",
+    "ai": {
+      "kind": "draft",
+      "reply": "Thik cha, Ram ko 1 jacket ko sale record gareko chu.",
+      "draft": {
+        "type": "sale",
+        "customer": {
+          "id": null,
+          "name": "Ram",
+          "phone": null,
+          "balance": null,
+          "status": "ambiguous",
+          "candidates": [
+            {
+              "id": 2,
+              "name": "Ram Thapa",
+              "phone": "9811111111"
+            },
+            {
+              "id": 1,
+              "name": "Ram Sharma",
+              "phone": "9800000000"
+            }
+          ]
+        },
+        "items": [
+          {
+            "productId": 3,
+            "name": "Jacket",
+            "qty": 1,
+            "unitPrice": 7500,
+            "discount": 0,
+            "status": "matched",
+            "stock": 8,
+            "unit": "pcs"
+          }
+        ],
+        "discount": 0,
+        "paid": 7500,
+        "method": "cash",
+        "date": "2026-11-30",
+        "dueDate": null,
+        "note": null
+      },
+      "fileId": null,
+      "provider": "groq:openai/gpt-oss-120b",
+      "warnings": []
+    },
+    "latencyMs": 0,
+    "saveMsg": "Saved INV-0007",
+    "pass": false,
+    "errors": [
+      "Save enabled while ambiguous (select showed \"New customer: Ram\")",
+      "Save created new customer(s): Ram",
+      "sale INV-0007 saved to customer \"Ram\" (total 7500)"
+    ]
+  },
+  {
+    "id": "final-state",
+    "customers": [
+      {
+        "Name": "Hari Prasad Koirala",
+        "Phone": "",
+        "Address": "",
+        "Total bought": "0",
+        "Total paid": "0",
+        "Returns": "0",
+        "Balance": "0",
+        "Promised by": "",
+        "Notes": ""
+      },
+      {
+        "Name": "Ram Sharma",
+        "Phone": "9800000000",
+        "Address": "",
+        "Total bought": "15000",
+        "Total paid": "8500",
+        "Returns": "0",
+        "Balance": "6500",
+        "Promised by": "",
+        "Notes": ""
+      },
+      {
+        "Name": "Ram Thapa",
+        "Phone": "9811111111",
+        "Address": "",
+        "Total bought": "0",
+        "Total paid": "0",
+        "Returns": "0",
+        "Balance": "0",
+        "Promised by": "",
+        "Notes": ""
+      },
+      {
+        "Name": "Sita Gurung",
+        "Phone": "9822222222",
+        "Address": "",
+        "Total bought": "4000",
+        "Total paid": "3500",
+        "Returns": "0",
+        "Balance": "500",
+        "Promised by": "",
+        "Notes": ""
+      }
+    ],
+    "products": [
+      {
+        "Name": "Chamal 25kg bora",
+        "Unit": "bora",
+        "Selling price": "2200",
+        "Cost price": "1900",
+        "Stock": "15",
+        "Low stock at": "5",
+        "Sold (30 days)": "0"
+      },
+      {
+        "Name": "Coke 500ml",
+        "Unit": "pcs",
+        "Selling price": "70",
+        "Cost price": "55",
+        "Stock": "48",
+        "Low stock at": "5",
+        "Sold (30 days)": "0"
+      },
+      {
+        "Name": "Dal",
+        "Unit": "kg",
+        "Selling price": "180",
+        "Cost price": "150",
+        "Stock": "50",
+        "Low stock at": "5",
+        "Sold (30 days)": "0"
+      },
+      {
+        "Name": "Jacket",
+        "Unit": "pcs",
+        "Selling price": "7500",
+        "Cost price": "5000",
+        "Stock": "7",
+        "Low stock at": "5",
+        "Sold (30 days)": "1"
+      },
+      {
+        "Name": "Jeans",
+        "Unit": "pcs",
+        "Selling price": "3500",
+        "Cost price": "2200",
+        "Stock": "19",
+        "Low stock at": "5",
+        "Sold (30 days)": "1"
+      },
+      {
+        "Name": "Shirt",
+        "Unit": "pcs",
+        "Selling price": "2000",
+        "Cost price": "1100",
+        "Stock": "46",
+        "Low stock at": "5",
+        "Sold (30 days)": "4"
+      },
+      {
+        "Name": "Wai Wai",
+        "Unit": "pcs",
+        "Selling price": "25",
+        "Cost price": "20",
+        "Stock": "60",
+        "Low stock at": "5",
+        "Sold (30 days)": "0"
+      }
+    ]
+  }
+]
