@@ -139,10 +139,18 @@ test.describe("products", () => {
     await expect(sup.locator("td").nth(3)).toHaveText("Rs 4,400");
     await expect(sup.locator("td").nth(4)).toHaveText("Rs 400");
 
-    // pay the supplier
+    // the supplier's khata shows the Rs 400 still owed
+    await sup.getByRole("link", { name: supplier }).click();
+    await expect(page.getByTestId("supplier-balance")).toHaveText("Rs 400");
+
+    // pay the rest from the purchase list
     await page.goto("/products?tab=purchases");
-    await page.getByRole("row").filter({ hasText: supplier }).getByRole("button", { name: "Mark paid" }).click();
-    await expect(page.getByRole("row").filter({ hasText: supplier }).getByRole("button", { name: "Mark paid" })).toHaveCount(0);
+    await page.getByRole("row").filter({ hasText: supplier }).getByRole("button", { name: "Pay" }).click();
+    const pay = page.getByRole("dialog", { name: "Pay for this purchase" });
+    await expect(pay.getByLabel("Amount (Rs)")).toHaveValue("400");
+    await pay.getByRole("button", { name: "Save payment" }).click();
+    await expect(pay).toBeHidden();
+    await expect(page.getByRole("row").filter({ hasText: supplier }).getByRole("button", { name: "Pay" })).toHaveCount(0);
     await page.goto("/products?tab=suppliers");
     await expect(page.getByRole("row").filter({ hasText: supplier }).locator("td").nth(4)).toHaveText("—");
 

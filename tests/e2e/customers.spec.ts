@@ -68,9 +68,12 @@ test.describe("customers", () => {
     const href = (await remind.getAttribute("href"))!;
     expect(decodeURIComponent(href.split("?text=")[1])).toContain("Rs 3,000");
 
-    // Customer page Remind button too
+    // Customer page reminders: WhatsApp with 977, SMS from the owner's phone, and the khata link in the text
     await page.goto(`/customers/${id}`);
-    await expect(page.getByRole("link", { name: "Remind" })).toHaveAttribute("href", new RegExp(`^https://wa\\.me/977${mobile}\\?`));
+    const whatsapp = page.getByRole("link", { name: `Remind ${name} on WhatsApp` });
+    await expect(whatsapp).toHaveAttribute("href", new RegExp(`^https://wa\\.me/977${mobile}\\?`));
+    expect(decodeURIComponent((await whatsapp.getAttribute("href"))!)).toMatch(/\/k\/[\w-]+/);
+    await expect(page.getByRole("link", { name: `Remind ${name} on SMS` })).toHaveAttribute("href", new RegExp(`^sms:\\+977${mobile}\\?body=`));
 
     // Search filter (debounced, lives in the URL)
     await page.goto("/customers");

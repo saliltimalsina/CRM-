@@ -50,7 +50,7 @@ test.describe("staff role", () => {
     const staff = await staffCtx.newPage();
     await loginAs(staff, staffPhone, staffPass);
     await expect(staff.getByRole("heading", { name: /Good (morning|afternoon|evening), Hari/ })).toBeVisible();
-    await expect(staff.getByText("staff", { exact: true })).toBeVisible();
+    await expect(staff.getByText("Staff", { exact: true })).toBeVisible();
     await expect(stat(staff, "Expenses today")).toBeVisible();
     await expect(staff.getByText(/Profit today/)).toHaveCount(0);
 
