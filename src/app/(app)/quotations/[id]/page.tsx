@@ -11,10 +11,12 @@ import { appUrl, quotationShareText } from "@/lib/bills";
 import { formatAD, formatBS, formatMoney, formatQty, todayISO, whatsappLink } from "@/lib/format";
 import { getQuotation } from "@/lib/services/quotations";
 import { getShop } from "@/lib/services/shop";
+import { makeT } from "@/lib/i18n";
 import { requireUser } from "@/lib/session";
 
 export default async function QuotationPage(props: PageProps<"/quotations/[id]">) {
   const user = await requireUser();
+  const t = makeT(user.language);
   const { id } = await props.params;
   const q = getQuotation(user.shopId, Number(id));
   if (!q) notFound();
@@ -29,20 +31,20 @@ export default async function QuotationPage(props: PageProps<"/quotations/[id]">
         title={
           <span className="flex items-center gap-2">
             {q.number}
-            <Tag tone={QUOTE_STATUS_TONE[q.status]}>{QUOTE_STATUS_LABEL[q.status]}</Tag>
-            {expired ? <Tag tone="red">Expired</Tag> : null}
+            <Tag tone={QUOTE_STATUS_TONE[q.status]}>{t(QUOTE_STATUS_LABEL[q.status])}</Tag>
+            {expired ? <Tag tone="red">{t("Expired")}</Tag> : null}
           </span>
         }
-        breadcrumb={{ label: "Quotations", href: "/quotations" }}
+        breadcrumb={{ label: t("Quotations"), href: "/quotations" }}
         icon={<IconFileDescription size={16} />}
       >
         <a href={whatsappLink(q.customer_phone, quotationShareText(shop.name, q, link))} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line-2 px-3 font-medium text-success hover:bg-success-soft">
-          <IconBrandWhatsapp size={15} /> Share
+          <IconBrandWhatsapp size={15} /> {t("Share")}
         </a>
         <a href={`/api/pdf/quotation/${q.id}`} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line-2 px-3 text-fg-2 hover:bg-hover">
           <IconPrinter size={15} /> PDF
         </a>
-        {q.status === "open" && user.role === "owner" ? <DangerAction kind="cancelQuotation" id={q.id} label="Cancel" question="Cancel quotation?" /> : null}
+        {q.status === "open" && user.role === "owner" ? <DangerAction kind="cancelQuotation" id={q.id} label={t("Cancel")} question="Cancel quotation?" /> : null}
         {q.status === "open" ? <ConvertQuotationButton id={q.id} total={q.total} /> : null}
         {q.converted_sale_id ? (
           <Link href={`/sales/${q.converted_sale_id}`} className="inline-flex h-8 items-center rounded-md border border-line-2 px-3 text-fg-2 hover:bg-hover">
@@ -54,7 +56,7 @@ export default async function QuotationPage(props: PageProps<"/quotations/[id]">
         <Card>
           <div className="flex flex-wrap justify-between gap-3 border-b border-line-2 p-4">
             <div>
-              <div className="text-[12px] text-fg-3">Prepared for</div>
+              <div className="text-[12px] text-fg-3">{t("Prepared for")}</div>
               <div className="text-[15px] font-semibold">{q.customer_id ? <Link href={`/customers/${q.customer_id}`} className="hover:underline">{q.customer_name}</Link> : q.customer_name ?? "—"}</div>
             </div>
             <div className="text-right">
@@ -66,10 +68,10 @@ export default async function QuotationPage(props: PageProps<"/quotations/[id]">
           <Table>
             <thead>
               <tr>
-                <Th>Item</Th>
-                <Th align="right">Qty</Th>
-                <Th align="right">Rate</Th>
-                <Th align="right">Amount</Th>
+                <Th>{t("Item")}</Th>
+                <Th align="right">{t("Qty")}</Th>
+                <Th align="right">{t("Rate")}</Th>
+                <Th align="right">{t("Amount")}</Th>
               </tr>
             </thead>
             <tbody>
@@ -84,8 +86,8 @@ export default async function QuotationPage(props: PageProps<"/quotations/[id]">
             </tbody>
           </Table>
           <div className="ml-auto flex max-w-xs flex-col gap-1.5 p-4">
-            {q.discount ? <div className="flex justify-between text-fg-2"><span>Discount</span><span className="tabular">-{formatMoney(q.discount)}</span></div> : null}
-            <div className="flex justify-between text-[15px] font-semibold"><span>Total</span><span className="tabular">{formatMoney(q.total)}</span></div>
+            {q.discount ? <div className="flex justify-between text-fg-2"><span>{t("Discount")}</span><span className="tabular">-{formatMoney(q.discount)}</span></div> : null}
+            <div className="flex justify-between text-[15px] font-semibold"><span>{t("Total")}</span><span className="tabular">{formatMoney(q.total)}</span></div>
           </div>
           {q.note ? <p className="border-t border-line-2 p-4 text-fg-2">{q.note}</p> : null}
         </Card>

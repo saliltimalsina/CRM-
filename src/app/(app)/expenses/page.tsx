@@ -8,12 +8,14 @@ import { PAYMENT_METHOD_LABELS, type PaymentMethod } from "@/lib/constants";
 import { formatAD, formatMoney } from "@/lib/format";
 import { expenseCategoriesUsed, listExpenses } from "@/lib/services/expenses";
 import { expensesByCategory, periodRange, type Period } from "@/lib/services/reports";
+import { makeT } from "@/lib/i18n";
 import { requireUser } from "@/lib/session";
 
 export const metadata = { title: "Expenses" };
 
 export default async function ExpensesPage(props: PageProps<"/expenses">) {
   const user = await requireUser();
+  const t = makeT(user.language);
   const sp = await props.searchParams;
   const period = (["today", "week", "month", "year", "all"].includes(String(sp.filter)) ? sp.filter : "month") as Period;
   const q = typeof sp.q === "string" ? sp.q.toLowerCase() : "";
@@ -23,36 +25,36 @@ export default async function ExpensesPage(props: PageProps<"/expenses">) {
   const total = rows.reduce((s, e) => s + e.amount, 0);
   return (
     <>
-      <PageHeader title="Expenses" icon={<IconWallet size={16} />}>
+      <PageHeader title={t("Expenses")} icon={<IconWallet size={16} />}>
         <a href={`/api/export/expenses?from=${from}&to=${to}`} className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-fg-2 hover:bg-hover">
-          <IconDownload size={15} /> <span className="hidden sm:inline">Export</span>
+          <IconDownload size={15} /> <span className="hidden sm:inline">{t("Export")}</span>
         </a>
         <NewExpenseButton key={String(sp.new ?? "")} categories={expenseCategoriesUsed(user.shopId)} />
       </PageHeader>
       <ListToolbar
-        placeholder="Category or note"
+        placeholder={t("Category or note")}
         defaultKey="month"
         filters={[
-          { key: "today", label: "Today" },
+          { key: "today", label: t("Today") },
           { key: "week", label: "7 days" },
           { key: "month", label: "30 days" },
-          { key: "year", label: "Year" },
-          { key: "all", label: "All" },
+          { key: "year", label: t("Year") },
+          { key: "all", label: t("All") },
         ]}
       />
       <div className="grid gap-0 @5xl:grid-cols-[1fr_300px]">
         <div className="min-w-0">
           {rows.length === 0 ? (
-            <EmptyState icon={<IconWallet size={32} />} title={q ? "No expenses match" : "No expenses in this period"} description="Record rent, electricity, transport and other running costs. Or tell the AI: “bijuli bill 2300”." />
+            <EmptyState icon={<IconWallet size={32} />} title={q ? t("No expenses match") : t("No expenses in this period")} description={t("Record rent, electricity, transport and other running costs. Or tell the AI: “bijuli bill 2300”.")} />
           ) : (
             <Table>
               <thead>
                 <tr>
-                  <Th>Date</Th>
-                  <Th>Category</Th>
-                  <Th>Note</Th>
-                  <Th>Paid by</Th>
-                  <Th align="right">Amount</Th>
+                  <Th>{t("Date")}</Th>
+                  <Th>{t("Category")}</Th>
+                  <Th>{t("Note")}</Th>
+                  <Th>{t("Paid by")}</Th>
+                  <Th align="right">{t("Amount")}</Th>
                   {user.role === "owner" ? <Th /> : null}
                 </tr>
               </thead>
@@ -74,7 +76,7 @@ export default async function ExpensesPage(props: PageProps<"/expenses">) {
                     <Td align="right" className="font-medium">{formatMoney(e.amount)}</Td>
                     {user.role === "owner" ? (
                       <Td>
-                        <DangerAction kind="deleteExpense" id={e.id} label="Delete" question="Delete?" size="sm" />
+                        <DangerAction kind="deleteExpense" id={e.id} label={t("Delete")} question="Delete?" size="sm" />
                       </Td>
                     ) : null}
                   </tr>
@@ -85,7 +87,7 @@ export default async function ExpensesPage(props: PageProps<"/expenses">) {
         </div>
         <aside className="border-t border-line-2 p-4 @5xl:border-t-0 @5xl:border-l">
           <Card>
-            <Stat label="Total in this period" value={formatMoney(total)} hint={`${rows.length} expense${rows.length === 1 ? "" : "s"}`} />
+            <Stat label={t("Total in this period")} value={formatMoney(total)} hint={`${rows.length} expense${rows.length === 1 ? "" : "s"}`} />
           </Card>
           {byCategory.length ? (
             <div className="mt-4 flex flex-col gap-2">
